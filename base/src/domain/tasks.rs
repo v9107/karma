@@ -13,17 +13,14 @@ pub struct Task {
 }
 
 impl Task {
-    /// Constructor method for creating new Task
     pub fn new(title: String, description: Option<String>) -> Self {
         Self { title, description }
     }
 
-    /// Getter method for `title`
-    pub fn title(&self) -> String {
-        self.title.clone()
+    pub fn title(&self) -> &String {
+        &self.title
     }
-    
-    /// Getter method for `description`
+
     pub fn description(&self) -> Option<String> {
         self.description.to_owned()
     }

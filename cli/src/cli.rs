@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2025 Venkatesh V.K.
 
+use anyhow;
 use std::error::Error;
 
-use crate::{domain::tasks::Task, repository::BaseRepo};
+use base::{domain::tasks::Task, repository::BaseRepo};
 use clap::{Parser, Subcommand};
 
 #[derive(Debug, Parser)]
-#[command(name = "todo", version = "0.0.1")]
+#[command(name = "karma", version = "0.0.1")]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Commands>,
@@ -29,10 +30,7 @@ pub enum Commands {
 
 impl Commands {
     /// Perform the appropriate action based on the command provided
-    pub fn run(
-        self,
-        conn: &mut impl BaseRepo<Item = Task>,
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn run(self, conn: &mut impl BaseRepo<Item = Task>) -> anyhow::Result<(), Box<dyn Error>> {
         match self {
             Commands::Create { title, description } => {
                 let task = Task::new(title, description);
@@ -42,13 +40,16 @@ impl Commands {
         }
     }
 
-    fn create(task: Task, conn: &mut impl BaseRepo<Item = Task>) -> Result<(), Box<dyn Error>> {
+    fn create(
+        task: Task,
+        conn: &mut impl BaseRepo<Item = Task>,
+    ) -> anyhow::Result<(), Box<dyn Error>> {
         conn.save(task);
         Self::list(conn)?;
         Ok(())
     }
 
-    fn list(conn: &mut impl BaseRepo<Item = Task>) -> Result<(), Box<dyn Error>> {
+    fn list(conn: &mut impl BaseRepo<Item = Task>) -> anyhow::Result<(), Box<dyn Error>> {
         let list: Vec<_> = conn.list().collect();
         println!("{:?}", list);
         Ok(())

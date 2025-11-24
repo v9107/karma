@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2025 Venkatesh V.K.
 
+use anyhow;
+use base::domain::tasks::Task;
+use base::repository::{BaseRepo, vec_db::VecDB};
 use clap::Parser;
 use cli::Cli;
-use domain::tasks::Task;
-use repository::{BaseRepo, vec_db::VecDB};
 
 mod cli;
-mod domain;
-mod repository;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> anyhow::Result<()> {
     let mut db: VecDB<Task> = VecDB::new(None);
     add_init_task(&mut db);
     let cli = Cli::parse();
@@ -24,7 +23,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn add_init_task(conn: &mut impl BaseRepo<Item = Task>) -> () {
+fn add_init_task(conn: &mut impl BaseRepo<Item = Task>) {
     let task = Task::new("title1".into(), Some("description".into()));
     conn.save(task);
     let task = Task::new("title2".into(), None);
